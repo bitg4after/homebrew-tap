@@ -3,9 +3,9 @@ class Stoner < Formula
 
   desc "Track coding agent sessions, worktrees, and pull requests"
   homepage "https://github.com/bitg4after/stoner"
-  url "https://github.com/bitg4after/stoner/releases/download/v0.2.2/stoner-0.2.2-homebrew.tar.gz"
-  version "0.2.2"
-  sha256 "2671e01dd25f12e4c0bfeb09f60e01d11bf668df8afa220f710aa9a77ca509ba"
+  url "https://github.com/bitg4after/stoner/releases/download/v0.2.3/stoner-0.2.3-homebrew.tar.gz"
+  version "0.2.3"
+  sha256 "2e5f46281f4c26bfb8866a027c3bff62fe346b47af827a80dc79a46518ae84be"
   license "Apache-2.0"
 
   depends_on "python@3.14"
@@ -67,7 +67,7 @@ class Stoner < Formula
     assert_match "work folder:", shell_output("#{bin}/stoner setup --dry-run --no-import --root #{testpath}/work")
     assert_path_exists pkgshare/"skills/stoner/SKILL.md"
     refute_path_exists testpath/".claude/skills/stoner"
-    assert_match "brew upgrade bitg4after/tap/stoner", shell_output("#{bin}/stoner update")
+    # The update check is covered by Python tests with an isolated Brew prefix.
     assert_match "practice environment ready", shell_output("#{bin}/stoner practice start")
   end
 end

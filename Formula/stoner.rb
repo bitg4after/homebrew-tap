@@ -3,19 +3,50 @@ class Stoner < Formula
 
   desc "Track coding agent sessions, worktrees, and pull requests"
   homepage "https://github.com/bitg4after/stoner"
-  url "https://github.com/bitg4after/stoner/releases/download/v0.2.1/stoner-0.2.1-homebrew.tar.gz"
-  version "0.2.1"
-  sha256 "9902bf9250924b9d1b141fc2ff6f342b5dbda1a6b782c1de72ed2a12cee5ea82"
+  url "https://github.com/bitg4after/stoner/releases/download/v0.2.2/stoner-0.2.2-homebrew.tar.gz"
+  version "0.2.2"
+  sha256 "2671e01dd25f12e4c0bfeb09f60e01d11bf668df8afa220f710aa9a77ca509ba"
   license "Apache-2.0"
 
   depends_on "python@3.14"
+  depends_on "rust" => :build
   uses_from_macos "git"
+
+  allow_network_access! :build
 
   def install
     venv = virtualenv_create(libexec, "python3.14", system_site_packages: false)
     venv.pip_install_and_link(buildpath/"stoner-#{version}-py3-none-any.whl", build_isolation: false)
     pkgshare.install Dir["share/*"]
     (libexec/".stoner-homebrew").write("#{opt_prefix}\n")
+
+    ENV["STONER_SCHEMA_VERSION"] = Utils.safe_popen_read(
+      libexec/"bin/python", "-I", "-c", "from stoner.store import SCHEMA_VERSION; print(SCHEMA_VERSION)",
+    ).strip
+
+    unless install_rust("native", "stoner-hook", "stoner-wait", "stoner-mcp")
+      # Keep an existing MCP registration working if this keg has no Rust server.
+      fallback = libexec/"bin/stoner-mcp"
+      fallback.write <<~SH
+        #!/bin/sh
+        exec "#{opt_bin}/stoner" mcp "$@"
+      SH
+      fallback.chmod(0755)
+    end
+    install_rust("scanner", "stoner-scan")
+  end
+
+  def install_rust(crate, *binaries)
+    begin
+      system "cargo", "build", "--release", "--locked",
+             "--manifest-path", "#{crate}/Cargo.toml", "--target-dir", "target"
+    rescue BuildError
+      opoo "Could not build #{crate}; stoner will use its Python implementation."
+      return false
+    end
+
+    (libexec/"bin").install binaries.map { |binary| buildpath/"target/release"/binary }
+    true
   end
 
   def caveats

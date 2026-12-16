@@ -3,9 +3,9 @@ class Stoner < Formula
 
   desc "Track coding agent sessions, worktrees, and pull requests"
   homepage "https://github.com/bitg4after/stoner"
-  url "https://github.com/bitg4after/stoner/releases/download/v0.2.11/stoner-0.2.11-homebrew.tar.gz"
-  version "0.2.11"
-  sha256 "b70fae6e755352d4487c727019a70e3fa2b14a71900e77775c15cbdf01153f66"
+  url "https://github.com/bitg4after/stoner/releases/download/v0.2.12/stoner-0.2.12-homebrew.tar.gz"
+  version "0.2.12"
+  sha256 "93acbd5a86bc03fd7b42fcc27aca62f70f5dcf3613718f931a3b0e54bed346d6"
   license "Apache-2.0"
 
   depends_on "python@3.14"
@@ -24,7 +24,8 @@ class Stoner < Formula
       libexec/"bin/python", "-I", "-c", "from stoner.store import SCHEMA_VERSION; print(SCHEMA_VERSION)",
     ).strip
 
-    unless install_rust("native", "stoner-hook", "stoner-wait", "stoner-mcp", "stoner-procs", "stoner-decide")
+    unless install_rust("native", "stoner-hook", "stoner-wait", "stoner-mcp", "stoner-procs", "stoner-decide",
+                        "stoner-cli")
       # Keep an existing MCP registration working if this keg has no Rust server.
       fallback = libexec/"bin/stoner-mcp"
       fallback.write <<~SH
@@ -34,6 +35,13 @@ class Stoner < Formula
       fallback.chmod(0755)
     end
     install_rust("scanner", "stoner-scan")
+
+    # stoner-cli answers the commands it has ported (ack, inbox, memo, send, status --board) and runs the
+    # Python console script above with the same arguments for everything else.
+    if (libexec/"bin/stoner-cli").exist?
+      rm bin/"stoner"
+      bin.install_symlink libexec/"bin/stoner-cli" => "stoner"
+    end
   end
 
   def install_rust(crate, *binaries)
@@ -66,6 +74,10 @@ class Stoner < Formula
 
     assert_match "work folder:", shell_output("#{bin}/stoner setup --dry-run --no-import --root #{testpath}/work")
     assert_path_exists pkgshare/"skills/stoner/SKILL.md"
+    if (libexec/"bin/stoner-cli").exist?
+      assert_equal (libexec/"bin/stoner-cli").realpath, (bin/"stoner").realpath
+      assert_match "usage: stoner", shell_output("#{bin}/stoner --help")
+    end
     refute_path_exists testpath/".claude/skills/stoner"
     # The update check is covered by Python tests with an isolated Brew prefix.
     assert_match "practice environment ready", shell_output("#{bin}/stoner practice start")

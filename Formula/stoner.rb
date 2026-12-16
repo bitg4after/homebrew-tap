@@ -3,9 +3,9 @@ class Stoner < Formula
 
   desc "Track coding agent sessions, worktrees, and pull requests"
   homepage "https://github.com/bitg4after/stoner"
-  url "https://github.com/bitg4after/stoner/releases/download/v0.2.10/stoner-0.2.10-homebrew.tar.gz"
-  version "0.2.10"
-  sha256 "5decccb0809115d6ff8f71cee03ed83ab0d9818e3cb13c9e3800a1e851d64aca"
+  url "https://github.com/bitg4after/stoner/releases/download/v0.2.11/stoner-0.2.11-homebrew.tar.gz"
+  version "0.2.11"
+  sha256 "b70fae6e755352d4487c727019a70e3fa2b14a71900e77775c15cbdf01153f66"
   license "Apache-2.0"
 
   depends_on "python@3.14"
@@ -24,7 +24,7 @@ class Stoner < Formula
       libexec/"bin/python", "-I", "-c", "from stoner.store import SCHEMA_VERSION; print(SCHEMA_VERSION)",
     ).strip
 
-    unless install_rust("native", "stoner-hook", "stoner-wait", "stoner-mcp")
+    unless install_rust("native", "stoner-hook", "stoner-wait", "stoner-mcp", "stoner-procs", "stoner-decide")
       # Keep an existing MCP registration working if this keg has no Rust server.
       fallback = libexec/"bin/stoner-mcp"
       fallback.write <<~SH

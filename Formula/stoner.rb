@@ -3,9 +3,9 @@ class Stoner < Formula
 
   desc "Track coding agent sessions, worktrees, and pull requests"
   homepage "https://github.com/bitg4after/stoner"
-  url "https://github.com/bitg4after/stoner/releases/download/v0.2.12/stoner-0.2.12-homebrew.tar.gz"
-  version "0.2.12"
-  sha256 "93acbd5a86bc03fd7b42fcc27aca62f70f5dcf3613718f931a3b0e54bed346d6"
+  url "https://github.com/bitg4after/stoner/releases/download/v0.2.13/stoner-0.2.13-homebrew.tar.gz"
+  version "0.2.13"
+  sha256 "75759873a5df048cbe316b8917f0afbb747aede7b92c2fce60d3b7de3dc536e2"
   license "Apache-2.0"
 
   depends_on "python@3.14"
